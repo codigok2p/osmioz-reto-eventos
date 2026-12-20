@@ -1,0 +1,231 @@
+@model OsmiozEventosWeb.Models.Eventos.EventoListViewModel
+@{
+    ViewData["Title"] = "Eventos";
+    var isAdmin = User.IsInRole("Admin");
+    var isVendedor = User.IsInRole("Vendedor");
+    var ahoraUtc = DateTime.UtcNow;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Catálogo de Eventos</h1>
+        <p class="text-muted mb-0">Consulta disponibilidad en tiempo real, filtra por nombre o fecha y gestiona entradas.</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (isVendedor)
+        {
+            <a asp-controller="Ventas" asp-action="Vender" class="btn btn-success">+ Registrar Venta</a>
+        }
+        @if (isAdmin)
+        {
+            <a asp-action="Crear" class="btn btn-primary">+ Nuevo Evento</a>
+        }
+    </div>
+</div>
+
+<!-- Filtros con paginación resuelta en BD -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Nombre del evento</label>
+                <input type="text" name="nombre" value="@Model.Nombre" class="form-control" placeholder="Buscar por nombre..." />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold">Desde</label>
+                <input type="date" name="fechaDesde" value="@Model.FechaDesde?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold">Hasta</label>
+                <input type="date" name="fechaHasta" value="@Model.FechaHasta?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="Activo" selected="@(Model.Estado == "Activo")">Activo</option>
+                    <option value="Inactivo" selected="@(Model.Estado == "Inactivo")">Inactivo</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-dark w-100">Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Resultado.Items.Count == 0)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-muted">
+            <p class="mb-2 fs-5">No se encontraron eventos con los criterios seleccionados.</p>
+            <a asp-action="Index" class="btn btn-outline-primary btn-sm">Ver todos los eventos</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var evento in Model.Resultado.Items)
+        {
+            var esPasado = evento.FechaEvento <= ahoraUtc;
+            var esInactivo = !string.Equals(evento.Estado, "Activo", StringComparison.OrdinalIgnoreCase);
+            var estaAgotado = evento.EntradasDisponibles <= 0;
+            var porcentajeOcupado = evento.CapacidadTotal > 0
+                ? (int)Math.Round((double)evento.EntradasVendidas * 100 / evento.CapacidadTotal)
+                : 0;
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm event-card">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="h5 fw-bold mb-0">@evento.Nombre</h2>
+                            @if (esInactivo)
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                            else if (esPasado)
+                            {
+                                <span class="badge bg-dark">Fecha pasada</span>
+                            }
+                            else if (estaAgotado)
+                            {
+                                <span class="badge bg-danger">Agotado</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                        </div>
+
+                        <div class="text-muted small mb-3">
+                            <div><strong>Fecha (UTC):</strong> @evento.FechaEvento.ToString("dd/MM/yyyy HH:mm")</div>
+                            <div><strong>Precio unitario:</strong> <span class="text-dark fw-semibold">S/ @evento.PrecioEntrada.ToString("N2")</span></div>
+                        </div>
+
+                        <div class="row g-2 mb-3 text-center">
+                            <div class="col-4">
+                                <div class="stat-pill">
+                                    <div class="text-muted small">Capacidad</div>
+                                    <div class="fw-bold">@evento.CapacidadTotal</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-pill">
+                                    <div class="text-muted small">Vendidas</div>
+                                    <div class="fw-bold text-primary">@evento.EntradasVendidas</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-pill">
+                                    <div class="text-muted small">Disponibles</div>
+                                    <div class="fw-bold @(evento.EntradasDisponibles > 0 ? "text-success" : "text-danger")">
+                                        @evento.EntradasDisponibles
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Ocupación</span>
+                                <span>@porcentajeOcupado% @(evento.EntradasAnuladas > 0 ? $"({evento.EntradasAnuladas} anuladas)" : "")</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar @(estaAgotado ? "bg-danger" : "bg-primary")"
+                                     role="progressbar"
+                                     style="width: @porcentajeOcupado%"
+                                     aria-valuenow="@porcentajeOcupado" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto pt-2 border-top d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                            @if (isVendedor)
+                            {
+                                if (evento.DisponibleParaVenta)
+                                {
+                                    <a asp-controller="Ventas" asp-action="Vender" asp-route-eventoId="@evento.Id"
+                                       class="btn btn-success btn-sm w-100">
+                                        Vender entradas
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Ventas" asp-action="Vender" asp-route-eventoId="@evento.Id"
+                                       class="btn btn-outline-secondary btn-sm w-100"
+                                       title="Puedes abrir el formulario para verificar las validaciones del servidor">
+                                        No disponible (@(esInactivo ? "Inactivo" : esPasado ? "Pasado" : "Sin cupo"))
+                                    </a>
+                                }
+                            }
+
+                            @if (isAdmin)
+                            {
+                                <a asp-action="Editar" asp-route-id="@evento.Id" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                    Editar
+                                </a>
+                                <form asp-action="CambiarEstado" method="post" class="m-0 flex-grow-1">
+                                    <input type="hidden" name="id" value="@evento.Id" />
+                                    <input type="hidden" name="nuevoEstado" value="@(esInactivo ? "Activo" : "Inactivo")" />
+                                    <button type="submit" class="btn @(esInactivo ? "btn-outline-success" : "btn-outline-warning") btn-sm w-100">
+                                        @(esInactivo ? "Activar" : "Desactivar")
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Paginación -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-4 gap-2">
+        <div class="text-muted small">
+            Mostrando página <strong>@Model.Resultado.Page</strong> de <strong>@Math.Max(1, Model.Resultado.TotalPages)</strong>
+            (@Model.Resultado.TotalCount eventos en total)
+        </div>
+
+        @if (Model.Resultado.TotalPages > 1)
+        {
+            <nav aria-label="Paginación de eventos">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Resultado.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-nombre="@Model.Nombre"
+                           asp-route-fechaDesde="@Model.FechaDesde?.ToString("yyyy-MM-dd")"
+                           asp-route-fechaHasta="@Model.FechaHasta?.ToString("yyyy-MM-dd")"
+                           asp-route-estado="@Model.Estado"
+                           asp-route-page="@(Model.Resultado.Page - 1)"
+                           asp-route-pageSize="@Model.PageSize">Anterior</a>
+                    </li>
+                    @for (var p = 1; p <= Model.Resultado.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Resultado.Page ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-nombre="@Model.Nombre"
+                               asp-route-fechaDesde="@Model.FechaDesde?.ToString("yyyy-MM-dd")"
+                               asp-route-fechaHasta="@Model.FechaHasta?.ToString("yyyy-MM-dd")"
+                               asp-route-estado="@Model.Estado"
+                               asp-route-page="@p"
+                               asp-route-pageSize="@Model.PageSize">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Resultado.HasNextPage ? "" : "disabled")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-nombre="@Model.Nombre"
+                           asp-route-fechaDesde="@Model.FechaDesde?.ToString("yyyy-MM-dd")"
+                           asp-route-fechaHasta="@Model.FechaHasta?.ToString("yyyy-MM-dd")"
+                           asp-route-estado="@Model.Estado"
+                           asp-route-page="@(Model.Resultado.Page + 1)"
+                           asp-route-pageSize="@Model.PageSize">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+}
