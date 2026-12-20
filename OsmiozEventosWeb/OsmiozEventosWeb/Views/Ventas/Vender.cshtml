@@ -1,0 +1,122 @@
+@model OsmiozEventosWeb.Models.Ventas.RegistrarVentaViewModel
+@{
+    ViewData["Title"] = "Registrar Venta";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Registrar Venta de Entradas</h1>
+                <p class="text-muted mb-0">
+                    La venta se procesa de forma concurrente y segura en SQL Server. El importe definitivo siempre se calcula en el servidor.
+                </p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Ver Mis Ventas</a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form asp-action="Vender" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EventoId" class="form-label fw-semibold"></label>
+                        <select asp-for="EventoId" class="form-select form-select-lg" id="eventoSelect">
+                            <option value="0">-- Selecciona un evento --</option>
+                            @foreach (var ev in Model.EventosDisponibles)
+                            {
+                                var etiquetaEstado = ev.DisponibleParaVenta
+                                    ? $"Disponibles: {ev.EntradasDisponibles}/{ev.CapacidadTotal}"
+                                    : $"No disponible ({ev.Estado}, Fecha: {ev.FechaEvento:dd/MM/yyyy}, Disp: {ev.EntradasDisponibles})";
+                                <option value="@ev.Id"
+                                        data-precio="@ev.PrecioEntrada.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-disponibles="@ev.EntradasDisponibles"
+                                        data-estado="@ev.Estado"
+                                        data-fecha="@ev.FechaEvento.ToString("dd/MM/yyyy HH:mm")"
+                                        selected="@(Model.EventoId == ev.Id)">
+                                    @ev.Nombre — S/ @ev.PrecioEntrada.ToString("N2") [@etiquetaEstado]
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="EventoId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="CantidadEntradas" class="form-label fw-semibold"></label>
+                            <input asp-for="CantidadEntradas" type="number" min="1" class="form-control form-control-lg" id="cantidadInput" />
+                            <span asp-validation-for="CantidadEntradas" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Resumen referencial</label>
+                            <div class="bg-light border rounded p-3">
+                                <div class="d-flex justify-content-between small">
+                                    <span class="text-muted">Precio unitario:</span>
+                                    <strong id="lblPrecio">S/ 0.00</strong>
+                                </div>
+                                <div class="d-flex justify-content-between small">
+                                    <span class="text-muted">Cupo disponible actual:</span>
+                                    <strong id="lblCupo">-</strong>
+                                </div>
+                                <hr class="my-2" />
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-semibold">Total estimado:</span>
+                                    <strong class="text-success fs-5" id="lblTotal">S/ 0.00</strong>
+                                </div>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    * Valor informativo; el servidor recalcula el importe oficial.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+                        <a asp-controller="Eventos" asp-action="Index" class="btn btn-outline-secondary">Volver a Eventos</a>
+                        <button type="submit" class="btn btn-success btn-lg px-4">Confirmar Venta</button>
+                    </div>
+                </form>
+
+                @if (Model.UltimaVentaExitosa is not null)
+                {
+                    <div class="mt-4 p-3 border border-success rounded bg-success bg-opacity-10">
+                        <h2 class="h6 fw-bold text-success mb-2">Comprobante de Venta #@Model.UltimaVentaExitosa.VentaId</h2>
+                        <div class="row small">
+                            <div class="col-6 col-sm-3"><strong>Entradas:</strong> @Model.UltimaVentaExitosa.CantidadEntradas</div>
+                            <div class="col-6 col-sm-4"><strong>Total Servidor:</strong> S/ @Model.UltimaVentaExitosa.ImporteTotal.ToString("N2")</div>
+                            <div class="col-12 col-sm-5"><strong>Cupo Restante:</strong> @Model.UltimaVentaExitosa.CupoRestante</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const select = document.getElementById('eventoSelect');
+            const cantidad = document.getElementById('cantidadInput');
+            const lblPrecio = document.getElementById('lblPrecio');
+            const lblCupo = document.getElementById('lblCupo');
+            const lblTotal = document.getElementById('lblTotal');
+
+            function actualizarResumen() {
+                const option = select.options[select.selectedIndex];
+                const precio = parseFloat(option?.dataset?.precio || '0');
+                const cupo = option?.dataset?.disponibles;
+                const qty = Math.max(0, parseInt(cantidad.value || '0', 10));
+
+                lblPrecio.textContent = 'S/ ' + precio.toFixed(2);
+                lblCupo.textContent = cupo !== undefined ? cupo : '-';
+                lblTotal.textContent = 'S/ ' + (precio * qty).toFixed(2);
+            }
+
+            select.addEventListener('change', actualizarResumen);
+            cantidad.addEventListener('input', actualizarResumen);
+            actualizarResumen();
+        })();
+    </script>
+}
