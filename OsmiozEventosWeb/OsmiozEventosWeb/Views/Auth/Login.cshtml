@@ -1,0 +1,54 @@
+@model OsmiozEventosWeb.Models.Auth.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center align-items-center py-4">
+    <div class="col-12 col-md-7 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h1 class="h3 fw-bold mb-1">Osmioz Eventos</h1>
+                    <p class="text-muted mb-0">Ingresa tus credenciales para gestionar o vender entradas</p>
+                </div>
+
+                <form asp-action="Login" method="post" novalidate>
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control form-control-lg" placeholder="usuario@eventos.com" autocomplete="username" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control form-control-lg" placeholder="••••••••" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Ingresar</button>
+                    </div>
+                </form>
+
+                <hr class="my-4" />
+
+                <div class="bg-light rounded p-3 small">
+                    <div class="fw-semibold mb-2 text-secondary">Usuarios de prueba (seed SQL):</div>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-1"><strong>Admin:</strong> <code>admin@eventos.com</code> / <code>Admin123!</code></li>
+                        <li class="mb-1"><strong>Vendedor 1:</strong> <code>vendedor1@eventos.com</code> / <code>Vendedor123!</code></li>
+                        <li><strong>Vendedor 2:</strong> <code>vendedor2@eventos.com</code> / <code>Vendedor123!</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

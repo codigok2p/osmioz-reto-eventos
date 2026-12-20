@@ -1,0 +1,49 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35122.118
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "OsmiozRetoEventos.Api", "OsmiozRetoEventos\OsmiozRetoEventos.Api.csproj", "{69624653-5325-4EAE-B267-4DA4BE1C54A5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OsmiozRetoEventos.Domain", "OsmiozRetoEventos.Domain\OsmiozRetoEventos.Domain.csproj", "{E335A2C8-26F3-4C5C-AACE-4340C6CD8BAA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OsmiozRetoEventos.Infrastructure", "OsmiozRetoEventos.Infrastructure\OsmiozRetoEventos.Infrastructure.csproj", "{9628BDE1-C5EE-4003-8334-41AA2250534B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OsmiozRetoEventos.Application", "OsmiozRetoEventos.Application\OsmiozRetoEventos.Application.csproj", "{D704B069-AFFC-4B6F-B280-0C5673D19B1B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OsmiozRetoEventos.Tests", "OsmiozRetoEventos.Tests\OsmiozRetoEventos.Tests.csproj", "{893C2D44-A712-4C10-AA19-6111D9E99281}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{69624653-5325-4EAE-B267-4DA4BE1C54A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69624653-5325-4EAE-B267-4DA4BE1C54A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69624653-5325-4EAE-B267-4DA4BE1C54A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69624653-5325-4EAE-B267-4DA4BE1C54A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E335A2C8-26F3-4C5C-AACE-4340C6CD8BAA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E335A2C8-26F3-4C5C-AACE-4340C6CD8BAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E335A2C8-26F3-4C5C-AACE-4340C6CD8BAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E335A2C8-26F3-4C5C-AACE-4340C6CD8BAA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9628BDE1-C5EE-4003-8334-41AA2250534B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9628BDE1-C5EE-4003-8334-41AA2250534B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9628BDE1-C5EE-4003-8334-41AA2250534B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9628BDE1-C5EE-4003-8334-41AA2250534B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D704B069-AFFC-4B6F-B280-0C5673D19B1B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D704B069-AFFC-4B6F-B280-0C5673D19B1B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D704B069-AFFC-4B6F-B280-0C5673D19B1B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D704B069-AFFC-4B6F-B280-0C5673D19B1B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{893C2D44-A712-4C10-AA19-6111D9E99281}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{893C2D44-A712-4C10-AA19-6111D9E99281}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{893C2D44-A712-4C10-AA19-6111D9E99281}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{893C2D44-A712-4C10-AA19-6111D9E99281}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {859D8D29-A2AA-42EA-AE59-964F39852E62}
+	EndGlobalSection
+EndGlobal
